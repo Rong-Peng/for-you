@@ -300,6 +300,11 @@
   }
 
   .quest {
+    pointer-events: auto;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
     margin: 14px 0 0;
     padding: 12px 16px;
     border-radius: 14px;
@@ -1417,13 +1422,10 @@
       }
 
       function makeTapQuest() {
-        questText.textContent = "在 5 秒内狂点这里 15 下，点击也算拒绝 🔥";
+        questText.textContent = "在 5 秒内狂点这个框 15 下，点击也算拒绝 🔥";
         let taps = 0;
         let deadline = 0;
         let timer = 0;
-        const zone = document.createElement("div");
-        zone.style.cssText = "position:fixed;inset:0;z-index:20;";
-        document.body.appendChild(zone);
         function tick() {
           if (!questActive) return;
           if (Date.now() > deadline) fail();
@@ -1436,9 +1438,10 @@
           if (taps >= 15) done();
         }
         function done() {
-          zone.remove();
           questActive?.cleanup?.();
           questActive = null;
+          quest.hidden = true;
+          questProgress(0);
           setTimeout(() => noBtn.click(), 220);
         }
         function fail() {
@@ -1447,27 +1450,21 @@
           questProgress(0);
           questText.textContent = "超时啦，再来一次，继续点 15 下 😏";
         }
-        zone._questCleanup = () => { clearTimeout(timer); zone.remove(); };
         deadline = Date.now() + 5000;
         timer = setTimeout(tick, 80);
-        zone.addEventListener("touchstart", onTap, { passive: true });
-        zone.addEventListener("mousedown", onTap);
-        deadline = Date.now() + 5000;
+        quest.addEventListener("click", onTap);
         return {
           value: 0,
-          cleanup() { clearTimeout(timer); zone.remove(); },
+          cleanup() { clearTimeout(timer); quest.removeEventListener("click", onTap); },
           done
         };
       }
 
       function makeHoldQuest() {
-        questText.textContent = "长按屏幕 3 秒不放，看你能不能坚持拒绝 ✋";
+        questText.textContent = "长按这个框 3 秒不放，看你能不能坚持拒绝 ✋";
         let progress = 0;
         let raf = 0;
         let holding = false;
-        const zone = document.createElement("div");
-        zone.style.cssText = "position:fixed;inset:0;z-index:20;";
-        document.body.appendChild(zone);
         function down() { holding = true; }
         function up() { holding = false; }
         function frame() {
@@ -1475,24 +1472,30 @@
           progress = Math.max(0, progress + (holding ? 0.03 : -0.02));
           questProgress(progress);
           if (progress >= 1) {
-            zone.remove();
             const current = questActive;
             questActive = null;
             current.cleanup?.();
+            quest.hidden = true;
+            questProgress(0);
             setTimeout(() => noBtn.click(), 220);
             return;
           }
           raf = requestAnimationFrame(frame);
         }
-        zone.addEventListener("touchstart", down, { passive: true });
-        zone.addEventListener("touchend", up);
-        zone.addEventListener("mousedown", down);
-        zone.addEventListener("mouseup", up);
+        quest.addEventListener("pointerdown", down);
+        quest.addEventListener("pointerup", up);
+        quest.addEventListener("pointercancel", up);
+        quest.addEventListener("pointerleave", up);
         raf = requestAnimationFrame(frame);
-        zone._questCleanup = () => { cancelAnimationFrame(raf); zone.remove(); };
         return {
           value: 0,
-          cleanup() { cancelAnimationFrame(raf); zone.remove(); },
+          cleanup() {
+            cancelAnimationFrame(raf);
+            quest.removeEventListener("pointerdown", down);
+            quest.removeEventListener("pointerup", up);
+            quest.removeEventListener("pointercancel", up);
+            quest.removeEventListener("pointerleave", up);
+          },
           done() {}
         };
       }
