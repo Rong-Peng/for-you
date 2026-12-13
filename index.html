@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>做我女朋友吧</title>
+<title>给你看个小东西</title>
+<meta name="description" content="点开看看就知道了。">
+<meta property="og:title" content="给你看个小东西">
+<meta property="og:description" content="点开看看就知道了。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -726,7 +729,7 @@
       /* ---------- 浪漫开场：3D 粒子爱心 ---------- */
       const params = new URLSearchParams(window.location.search);
       const toName = (params.get("to") || "你").slice(0, 8);
-      if (params.get("to")) document.title = `给${toName}的告白`;
+      if (params.get("to")) document.title = "给你看个小东西";
 
       let heartW = 0, heartH = 0, heartDPR = 1;
       let heartPoints = [];
